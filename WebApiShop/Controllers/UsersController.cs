@@ -11,7 +11,7 @@ namespace WebApiShop.Controllers
     [ApiController]
     public class UsersController : ControllerBase
     {
-        string _filePath = "..\\WebApiShop\\FileUsers.txt";
+        private readonly string _filePath = Path.Combine(Directory.GetCurrentDirectory(), "FileUsers.txt");
         // GET: api/<Users>
         [HttpGet]
         public IEnumerable<string> Get()
@@ -34,7 +34,7 @@ namespace WebApiShop.Controllers
                         return Ok(user);
                 }
             }
-            return NoContent();
+            return NotFound();
 
         }
 
@@ -53,7 +53,7 @@ namespace WebApiShop.Controllers
                         User userFromFile = JsonSerializer.Deserialize<User>(currentUserInFile);
                         if (userFromFile.UserName == user.UserName && userFromFile.Password == user.Password)
                         {
-                            return NoContent();
+                            return Unauthorized();
                         }
 
                     }
@@ -78,15 +78,15 @@ namespace WebApiShop.Controllers
                 {
                     User userFromFile = JsonSerializer.Deserialize<User>(currentUserInFile);
                     if (oldUser.UserName == userFromFile.UserName && oldUser.Password == userFromFile.Password)
-                        return CreatedAtAction(nameof(Get), new { Id = oldUser.UserId }, userFromFile);
+                        return Ok(userFromFile);
                 }
             }
-            return NotFound();
+            return Unauthorized();
 
         }
 
             [HttpPut("{Id}")]
-        public void Put(int id, [FromBody] User userToUpdate)
+        public ActionResult Put(int id, [FromBody] User userToUpdate)
         {
             string textToReplace = string.Empty;
             using (StreamReader reader = System.IO.File.OpenText(_filePath))
@@ -106,14 +106,9 @@ namespace WebApiShop.Controllers
                 string text = System.IO.File.ReadAllText(_filePath);
                 text = text.Replace(textToReplace, JsonSerializer.Serialize(userToUpdate));
                 System.IO.File.WriteAllText(_filePath, text);
+                return NoContent();
             }
-
-        }
-
-        // DELETE api/<Users>/5
-        [HttpDelete("{Id}")]
-        public void Delete(int id)
-        {
+            return NotFound();
         }
     }
 }
